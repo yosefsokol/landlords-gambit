@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Landlord's Gambit</title>
+<meta name="description" content="A classic property-trading board game for 2-4 players — hotseat humans and computer opponents.">
+<meta name="theme-color" content="#0d2f20">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/chromebook.css">
+</head>
+<body>
+
+<!-- ======= SETUP SCREEN ======= -->
+<div id="setup-screen" class="screen">
+  <div class="setup-card">
+    <h1 class="game-title">Landlord's <span>Gambit</span></h1>
+    <p class="tagline">Buy the city. Bankrupt your friends.</p>
+    <div id="resume-slot"></div>
+    <div id="player-setup"></div>
+    <div class="variants">
+      <div class="variants-title">House rules</div>
+      <label class="toggle"><input type="checkbox" id="opt-auctions" checked><span class="tg"></span>🔨 Auction declined properties</label>
+      <label class="toggle"><input type="checkbox" id="opt-pot"><span class="tg"></span>🅿️ Free Parking jackpot <i>(taxes &amp; fees pile up — land there to collect)</i></label>
+      <label class="toggle"><input type="checkbox" id="opt-snake"><span class="tg"></span>🐍 Snake eyes bonus <i>(roll double ones, collect one of every bill — $686)</i></label>
+      <label class="toggle cash-row">💵 Starting cash
+        <select id="opt-cash">
+          <option value="1000">$1,000 — brutal</option>
+          <option value="1500" selected>$1,500 — classic</option>
+          <option value="2000">$2,000 — comfy</option>
+          <option value="2500">$2,500 — builder's paradise</option>
+        </select>
+      </label>
+    </div>
+    <div class="setup-buttons">
+      <button id="add-player-btn" class="btn btn-ghost">+ Add player</button>
+      <button id="start-btn" class="btn btn-primary">Start Game</button>
+    </div>
+    <p class="setup-hint">2–4 players · humans share this keyboard · computer opponents play themselves</p>
+  </div>
+</div>
+
+<!-- ======= GAME SCREEN ======= -->
+<div id="game-screen" class="screen hidden">
+  <div id="board-wrap">
+    <svg id="board" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="tokens-layer"></div>
+    <div id="dice-tray" class="hidden" title="">
+      <div class="die" id="die1"></div>
+      <div class="die" id="die2"></div>
+      <div id="roll-hint">click to roll</div>
+    </div>
+    <div id="turn-toast" class="hidden"></div>
+    <div id="pot-badge" class="hidden"></div>
+  </div>
+
+  <div id="sidebar">
+    <div id="players-panel"></div>
+    <div id="log-panel">
+      <div id="log-header">Events <span><span id="save-ind">✓ saved</span><button id="speed-btn" title="Normal speed (click for fast)">🐢</button><button id="mute-btn" title="Toggle sound">🔊</button></span></div>
+      <div id="log"></div>
+    </div>
+    <div id="action-bar"></div>
+  </div>
+</div>
+
+<!-- ======= MODALS ======= -->
+<div id="modal-backdrop" class="hidden">
+  <div id="modal"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/ui.js"></script>
+
+<!-- Offline support. Service workers only run over http/https, so this is a
+     no-op when the game is opened straight off the Files app (file://) —
+     which is fine, the files are already local in that case. -->
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (e) {
+      console.warn('Offline caching unavailable:', e && e.message);
+    });
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+/* ==========================================================================
+   Chromebook overlay — loaded AFTER style.css, never edits it.
+   1. Self-hosted fonts (Chrome OS has no Segoe UI and no Georgia, so the
+      original fallbacks collapsed to default sans when offline).
+   2. Layout tuned for short, wide panels (1366x768 and friends).
+   3. Touch/convertible behaviour.
+   ========================================================================== */
+
+/* ---------- 1. FONTS ---------------------------------------------------- */
+/* Variable woff2, latin subset — one file covers weights 400-900. */
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-var.woff2') format('woff2-variations'),
+       url('../fonts/inter-var.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../fonts/playfair-var.woff2') format('woff2-variations'),
+       url('../fonts/playfair-var.woff2') format('woff2');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- 2. LAYOUT --------------------------------------------------- */
+/* On a 1366x768 panel the usable viewport is roughly 1366x632 in a browser
+   tab (1366x700 in an installed window). The board is square and therefore
+   height-bound, so `flex: 1` handed the sidebar ~720px of width against a
+   ~608px board. Cap the sidebar and centre the pair. */
+#game-screen {
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+#sidebar {
+  flex: 0 1 440px;
+  max-width: 440px;
+  min-width: 340px;
+}
+
+/* Token labels were 1.35vh — about 8.5px at Chromebook height. */
+.token-chip {
+  font-size: clamp(9.5px, 1.35vh, 14px);
+}
+
+/* Board space labels stay crisp when the board is scaled well below 900px. */
+#board text {
+  text-rendering: optimizeLegibility;
+}
+
+/* Below ~1240px total width the side-by-side layout starves the board, so
+   stack earlier than the original 1100px breakpoint. Covers tablet mode,
+   split-screen, and the 1280x800 Chromebooks. */
+@media (max-width: 1240px) {
+  #game-screen {
+    flex-direction: column;
+    overflow-y: auto;
+    justify-content: flex-start;
+  }
+  #board-wrap {
+    max-width: 100%;
+    height: auto;
+    width: min(96vw, 70vh);
+    margin: 0 auto;
+  }
+  #sidebar {
+    flex: 0 0 auto;
+    height: auto;
+    width: min(96vw, 640px);
+    max-width: none;
+    margin: 0 auto;
+  }
+  #log-panel { min-height: 150px; }
+  html, body { overflow: auto; }
+}
+
+/* Very short panels (tablet mode landscape, on-screen keyboard open). */
+@media (max-height: 560px) and (min-width: 1241px) {
+  .token-chip { font-size: 9px; }
+  #game-screen { padding: 6px; gap: 10px; }
+  #board-wrap { height: calc(100vh - 12px); }
+  #sidebar { height: calc(100vh - 12px); }
+}
+
+/* ---------- 3. TOUCH ---------------------------------------------------- */
+/* Kill the 300ms tap delay and the blue tap flash. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+body,
+.btn,
+.player-card,
+.prop-chip,
+#dice-tray,
+#board .space-hit,
+.trade-side label.titem,
+.manage-row .btn,
+#mute-btn,
+#speed-btn {
+  touch-action: manipulation;
+}
+
+/* Don't let a two-finger swipe bounce the page or trigger back-navigation
+   mid-game on a trackpad or touchscreen. */
+html, body {
+  overscroll-behavior: none;
+}
+
+/* On a touchscreen Chromebook :hover sticks after a tap — a tapped board
+   square would stay lit, a tapped button stay raised. Neutralise the hover
+   affordances where there is no real pointer. Devices with a trackpad keep
+   every one of them. */
+@media (hover: none) {
+  .btn:hover:not(:disabled) { transform: none; }
+  .btn-primary:hover { box-shadow: 0 4px 14px rgba(201, 162, 39, .35); }
+  .btn-ghost:hover { background: transparent; }
+  .btn-danger:hover { background: #7c2a2a; }
+  .player-card:hover:not(.bankrupt) { transform: none; box-shadow: none; }
+  .player-card.active:hover { box-shadow: 0 0 0 2px var(--gold), 0 6px 18px rgba(201, 162, 39, .25); }
+  .trade-side label.titem:hover { background: transparent; }
+  #mute-btn:hover, #speed-btn:hover { opacity: .8; }
+  #board .space-hit:hover { fill: transparent; }
+  #dice-tray.can-roll:hover .die,
+  #dice-tray.can-roll:hover .die + .die { transform: none; }
+
+  /* Replace the lost hover feedback with a press state. */
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  #board .space-hit:active { fill: rgba(255, 255, 255, .22); }
+  .trade-side label.titem:active { background: rgba(255, 255, 255, .08); }
+  .player-card:active:not(.bankrupt) { transform: scale(.995); }
+}
+
+/* Finger-sized hit targets. Padding only — the visual size barely moves, but
+   the tappable box clears 40px. */
+@media (pointer: coarse) {
+  /* min-height rather than padding alone: padding has to fight the button's
+     own line-height to reach the 44px target, and lost by 6px. */
+  .manage-row .btn {
+    padding: 11px 16px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .bidder-pill { padding: 8px 14px; }
+  .manage-row { padding: 10px 12px; }
+  .trade-side label.titem {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  .bid-buttons .btn { padding: 12px 16px; min-height: 44px; }
+  .setup-buttons .btn { min-height: 46px; }
+  /* Property chips open the title deed; give them a transparent halo. */
+  .prop-chip {
+    padding: 9px;
+    margin: -9px;
+    background-clip: content-box;
+  }
+  .pc-props { gap: 3px; }
+  #mute-btn, #speed-btn {
+    font-size: 18px;
+    padding: 6px;
+    margin-left: 2px;
+  }
+  .remove-btn { padding: 8px 12px; }
+}
+
+/* ---------- 4. INSTALLED-APP POLISH ------------------------------------- */
+/* In a PWA window there is no browser chrome to absorb a stray text
+   selection drag, and no address bar to reassure you the page loaded. */
+@media (display-mode: standalone) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  /* Inputs must stay selectable — names, custom bids, trade amounts. */
+  input, select, textarea {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+}
+
+/* Chrome OS honours prefers-reduced-motion from Settings > Accessibility. */
+@media (prefers-reduced-motion: reduce) {
+  .token-chip { transition: none; }
+  /* The pulse carries the "whose turn" signal, so replace it with a static
+     halo rather than dropping it — animation: none alone would leave the
+     current player's token unmarked. */
+  .token-chip.current {
+    animation: none;
+    box-shadow: 0 3px 9px rgba(0, 0, 0, .5), inset 0 2px 2px rgba(255, 255, 255, .9),
+                0 0 0 3px var(--tc), 0 0 12px var(--tc);
+  }
+  #dice-tray.can-roll {
+    animation: none;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .35), 0 0 14px rgba(232, 195, 74, .45);
+  }
+}
