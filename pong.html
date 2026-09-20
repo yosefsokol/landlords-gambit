@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Dreidel Pong — Eight Nights</title>
+<meta name="description" content="A Hanukkah-themed pong game: candle paddles, a spinning dreidel for a ball, and a menorah for a scoreboard. First to light eight nights wins.">
+<meta name="theme-color" content="#05091c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/pong.css">
+</head>
+<body>
+
+<!-- ======= MENU ======= -->
+<div id="menu-screen" class="screen">
+  <div class="menu-card">
+    <div class="menorah-mark" aria-hidden="true">🕎</div>
+    <h1 class="game-title">Dreidel <span>Pong</span></h1>
+    <p class="tagline">Eight nights, eight lights — and one dreidel that will not sit still.</p>
+
+    <div class="opt-group">
+      <div class="opt-title">Players</div>
+      <div class="seg" id="seg-mode">
+        <button type="button" data-val="cpu">One player <i>vs. the computer</i></button>
+        <button type="button" data-val="two">Two players <i>share the keyboard</i></button>
+      </div>
+    </div>
+
+    <div class="opt-group" id="group-diff">
+      <div class="opt-title">Opponent</div>
+      <div class="seg" id="seg-diff">
+        <button type="button" data-val="easy">Latke <i>sleepy</i></button>
+        <button type="button" data-val="normal">Maccabee <i>sharp</i></button>
+        <button type="button" data-val="hard">Judah <i>merciless</i></button>
+      </div>
+    </div>
+
+    <div class="opt-group">
+      <div class="opt-title">House rules</div>
+      <label class="toggle"><input type="checkbox" id="opt-gelt" checked><span class="tg"></span>🪙 Gelt drops <i>(clip the coin, grow your candle)</i></label>
+      <label class="toggle"><input type="checkbox" id="opt-shamash" checked><span class="tg"></span>🕯️ Shamash save <i>(one goal-line shield each, per game)</i></label>
+      <label class="toggle"><input type="checkbox" id="opt-sound" checked><span class="tg"></span>🔊 Sound</label>
+    </div>
+
+    <button id="play-btn" class="btn btn-primary">Light the first candle</button>
+
+    <div class="keys">
+      <div><b>Left candle</b> <kbd>W</kbd><kbd>S</kbd> · shamash <kbd>F</kbd></div>
+      <div><b>Right candle</b> <kbd>↑</kbd><kbd>↓</kbd> · shamash <kbd>/</kbd></div>
+      <div><b>Anytime</b> <kbd>Space</kbd> serve · <kbd>P</kbd> pause · mouse and touch work too</div>
+    </div>
+    <p class="back-link"><a href="index.html">← Back to Landlord's Gambit</a></p>
+  </div>
+</div>
+
+<!-- ======= GAME ======= -->
+<div id="game-screen" class="screen hidden">
+  <div id="hud">
+    <div class="menorah" id="menorah-left"></div>
+    <div id="hud-mid">
+      <div id="rally-label">Rally</div>
+      <div id="rally-count">0</div>
+      <div id="rally-best">best 0</div>
+    </div>
+    <div class="menorah" id="menorah-right"></div>
+  </div>
+
+  <div id="court-wrap">
+    <canvas id="court" width="960" height="600" aria-label="Dreidel Pong court"></canvas>
+    <div id="overlay" class="hidden"></div>
+  </div>
+
+  <div id="footer-bar">
+    <button type="button" id="menu-btn" class="btn btn-ghost">☰ Menu</button>
+    <div id="footer-hint">First to eight nights wins</div>
+    <div class="footer-right">
+      <button type="button" id="sound-btn" class="btn btn-ghost" title="Toggle sound">🔊</button>
+      <button type="button" id="pause-btn" class="btn btn-ghost" title="Pause (P)">⏸</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/pong.js"></script>
+</body>
+</html>

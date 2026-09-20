@@ -11,20 +11,23 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `landlords-gambit-${CACHE_VERSION}`;
 
 const PRECACHE = [
   './',
   './index.html',
+  './pong.html',
   './manifest.json',
   './css/style.css',
   './css/chromebook.css',
+  './css/pong.css',
   './js/data.js',
   './js/engine.js',
   './js/ai.js',
   './js/sound.js',
   './js/ui.js',
+  './js/pong.js',
   './fonts/inter-var.woff2',
   './fonts/playfair-var.woff2',
   './icons/icon-192.png',
@@ -60,10 +63,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Any navigation (including a deep link or a refresh) resolves to the shell.
+  // Any navigation (including a deep link or a refresh) resolves to one of the
+  // two shells: the board game, or the Hanukkah pong side game.
   if (req.mode === 'navigate') {
+    const shell = url.pathname.endsWith('/pong.html') ? './pong.html' : './index.html';
     event.respondWith(
-      caches.match('./index.html').then(hit => hit || fetch(req))
+      caches.match(shell).then(hit => hit || fetch(req))
     );
     return;
   }
