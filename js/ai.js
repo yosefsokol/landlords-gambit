@@ -121,15 +121,26 @@ function almostSets(g, pid) {
   return out;
 }
 
-function tradeKey(offer, turnCount) {
-  return `${offer.from}-${offer.to}-${offer.getProps.join(',')}-${offer.giveProps.join(',')}-${Math.floor(turnCount / 25)}`;
+/* Declined offers are remembered so the computer does not repeat the same
+   proposal every turn. Cash amounts are left out of the key on purpose: a
+   slightly sweeter version of a refused deal is still the same deal. */
+const DECLINE_MEMORY_TURNS = 25;
+function tradeKey(offer) {
+  return `${offer.from}-${offer.to}-${offer.getProps.join(',')}-${offer.giveProps.join(',')}`;
+}
+function noteDeclined(g, offer) {
+  g._declinedTrades = g._declinedTrades || new Map();
+  g._declinedTrades.set(tradeKey(offer), g.turnCount);
+}
+function recentlyDeclined(g, offer) {
+  const at = g._declinedTrades && g._declinedTrades.get(tradeKey(offer));
+  return at !== undefined && g.turnCount - at < DECLINE_MEMORY_TURNS;
 }
 
 /** Try to construct a useful offer: set-completing swap, cash purchase,
     or assembly purchase (2nd piece of a three-group). */
 function proposeSetTrade(g, pid) {
   const p = g.players[pid];
-  g._aiRejectedTrades = g._aiRejectedTrades || new Set();
 
   // 1) mutual swap: I complete my set, they complete theirs
   for (const { target, owner } of almostSets(g, pid)) {
@@ -144,7 +155,7 @@ function proposeSetTrade(g, pid) {
           getCash: Math.max(0, diff < 0 ? Math.min(-diff, g.players[owner].cash) : 0),
           giveProps: [their.target], getProps: [target], giveCards: 0, getCards: 0,
         };
-        if (g._aiRejectedTrades.has(tradeKey(offer, g.turnCount))) continue;
+        if (recentlyDeclined(g, offer)) continue;
         if (evalTradeFor(g, pid, offer) > 0) return offer;
       }
     }
@@ -163,7 +174,7 @@ function proposeSetTrade(g, pid) {
     const bid = Math.min(Math.round(t.val * 0.85), maxSpend);
     if (bid < t.price * 1.35) continue;
     const offer = { from: pid, to: g.props[t.i].owner, giveCash: bid, getCash: 0, giveProps: [], getProps: [t.i], giveCards: 0, getCards: 0 };
-    if (g._aiRejectedTrades.has(tradeKey(offer, g.turnCount))) continue;
+    if (recentlyDeclined(g, offer)) continue;
     if (evalTradeFor(g, pid, offer) > 0) return offer;
   }
   return null;
@@ -216,8 +227,7 @@ function decide(g, pid) {
       const counterViable = !pd._counter && extra <= 400 &&
         counter.getCash <= proposer.cash &&
         evalTradeFor(g, pid, counter) > 0;
-      g._aiRejectedTrades = g._aiRejectedTrades || new Set();
-      g._aiRejectedTrades.add(tradeKey(pd, g.turnCount));
+      noteDeclined(g, pd);
       g.respondTrade(false);
       if (counterViable && (!g.pending || g.pending.type === 'debt')) {
         try { g.proposeTrade(counter); return 'counterTrade'; } catch (e) { /* fall through */ }
@@ -296,6 +306,6 @@ function manage(g, pid) {
   return null;
 }
 
-const AI = { decide, propValue, evalTradeFor, reserve, raiseCash, proposeSetTrade };
+const AI = { decide, propValue, evalTradeFor, reserve, raiseCash, proposeSetTrade, noteDeclined };
 if (typeof module !== 'undefined' && module.exports) module.exports = AI;
 if (typeof globalThis !== 'undefined') globalThis.LG_AI = AI;

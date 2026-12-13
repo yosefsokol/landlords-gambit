@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Phone overlay — loaded AFTER style.css and chromebook.css, never edits
+   them. Desktop and Chromebook layouts are untouched: every rule below sits
+   inside a media query that only matches phone-sized screens.
+
+   The board itself cannot be made readable at phone width (a square is about
+   30px wide), so on a phone it works as a map: colours, tokens and houses are
+   visible, and tapping any square opens its title deed. What matters is that
+   the buttons for the current decision are always on screen.
+   ========================================================================== */
+
+/* ---------- PORTRAIT PHONE --------------------------------------------- */
+@media (max-width: 640px) and (orientation: portrait) {
+  /* Setup: the card had 48px side padding, which pushed each player row
+     wider than the screen and hid the Human/Computer picker. */
+  .setup-card { padding: 22px 16px; width: 96vw; max-height: 96vh; }
+  .game-title { font-size: 38px; }
+  .tagline { font-size: 14px; }
+  .player-row { flex-wrap: wrap; gap: 8px; padding: 10px; }
+  .player-row input[type=text] { flex: 1 1 120px; min-width: 0; }
+  .player-row .type-pick { flex: 1 1 auto; }
+  .variants label.toggle { flex-wrap: wrap; row-gap: 2px; }
+  .variants label.toggle i { flex: 1 0 100%; padding-left: 46px; }
+  .variants .cash-row select { flex: 1 1 auto; min-width: 0; }
+
+  /* Game: board on top, then the action buttons, then players and log. */
+  #game-screen { padding: 6px; gap: 8px; }
+  #board-wrap { width: calc(100vw - 12px); }
+  #sidebar { width: calc(100vw - 12px); gap: 8px; }
+
+  /* The decision buttons come straight after the board and stay pinned to
+     the top of the screen while scrolling down to players or the log. */
+  #action-bar {
+    order: -1;
+    position: sticky; top: 0; z-index: 20;
+    background: #161d19;
+    padding: 8px; min-height: 0; gap: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+  }
+  #action-bar .btn { padding: 11px 12px; font-size: 14px; flex: 1 1 auto; min-height: 44px; }
+  #action-bar .turn-hint { flex: 1 0 100%; font-size: 13px; }
+
+  /* Players two to a row, trimmed to what changes turn to turn. */
+  #players-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .player-card { padding: 7px 9px; border-left-width: 4px; min-width: 0; }
+  .pc-top { gap: 6px; }
+  .pc-token { width: 26px; height: 26px; font-size: 14px; flex: 0 0 auto; }
+  .pc-name { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-tag { display: none; }
+  .pc-cash { font-size: 15px; }
+  .pc-props { margin-top: 5px; }
+  .pc-extras { font-size: 11.5px; }
+
+  #log-panel { min-height: 0; flex: 0 0 auto; }
+  #log { max-height: 34vh; font-size: 13.5px; padding: 6px 10px; }
+
+  /* Dialogs: less padding so trades and deeds fit, one column for trades. */
+  #modal { padding: 18px 14px; width: 96vw; max-height: 92vh; }
+  #modal h2 { font-size: 21px; }
+  .trade-grid { grid-template-columns: 1fr; gap: 10px; }
+  #modal .modal-buttons .btn { min-height: 44px; }
+}
+
+/* ---------- LANDSCAPE PHONE -------------------------------------------- */
+/* Short and wide: stacking would shrink the board to a stamp, so go back to
+   board-left, panel-right, with only the panel scrolling. */
+@media (max-height: 520px) and (orientation: landscape) {
+  html, body { overflow: hidden; }
+  #game-screen {
+    flex-direction: row; align-items: stretch; justify-content: center;
+    padding: 6px; gap: 8px; overflow: hidden;
+  }
+  #board-wrap {
+    height: calc(100vh - 12px); width: auto; max-width: 60vw;
+    margin: 0; flex: 0 0 auto;
+  }
+  #sidebar {
+    flex: 1 1 auto; width: auto; min-width: 0; max-width: none;
+    height: calc(100vh - 12px); margin: 0;
+    overflow-y: auto; gap: 6px;
+  }
+  /* In a fixed-height column the browser would squeeze these below their
+     content (the buttons then spill over the first player card). Keep their
+     natural height and let the panel scroll instead. */
+  #sidebar > * { flex-shrink: 0; }
+  #action-bar {
+    order: -1;
+    position: sticky; top: 0; z-index: 20;
+    background: #161d19;
+    padding: 6px; min-height: 0; gap: 6px;
+  }
+  #action-bar .btn { padding: 9px 10px; font-size: 13.5px; flex: 1 1 auto; min-height: 40px; }
+  #action-bar .turn-hint { flex: 1 0 100%; font-size: 12.5px; }
+  .player-card { padding: 6px 9px; }
+  .pc-token { width: 24px; height: 24px; font-size: 13px; }
+  .pc-name { font-size: 13.5px; }
+  .pc-tag { display: none; }
+  .pc-extras { display: none; }
+  #log-panel { flex: 0 0 auto; min-height: 0; }
+  #log { max-height: 50vh; font-size: 12.5px; }
+
+  .setup-card { padding: 16px 20px; max-height: 94vh; }
+  .game-title { font-size: 34px; }
+  #modal { padding: 16px 18px; max-height: 94vh; }
+}

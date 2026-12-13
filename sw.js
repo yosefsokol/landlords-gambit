@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const CACHE_NAME = `landlords-gambit-${CACHE_VERSION}`;
 
 const PRECACHE = [
@@ -20,6 +20,7 @@ const PRECACHE = [
   './manifest.json',
   './css/style.css',
   './css/chromebook.css',
+  './css/phone.css',
   './js/data.js',
   './js/engine.js',
   './js/ai.js',

@@ -34,7 +34,7 @@
         <select class="token-pick" data-idx="${idx}" title="Token">
           ${D.TOKENS.map(t => `<option value="${t.id}" ${t.id === p.token ? 'selected' : ''} ${usedTokens.includes(t.id) ? 'disabled' : ''}>${TOKEN_EMOJI[t.id]} ${t.name}</option>`).join('')}
         </select>
-        <input type="text" value="${p.name}" maxlength="14" data-idx="${idx}" placeholder="Name">
+        <input type="text" value="${esc(p.name)}" maxlength="14" data-idx="${idx}" placeholder="Name">
         <select class="type-pick" data-idx="${idx}">
           <option value="human" ${p.type === 'human' ? 'selected' : ''}>🧑 Human</option>
           <option value="ai" ${p.type === 'ai' ? 'selected' : ''}>🤖 Computer</option>
@@ -83,7 +83,7 @@
       <div class="resume-card">
         <div class="resume-info">
           <div class="resume-title">▶ Game in progress</div>
-          <div class="resume-sub">${names} · turn ${data.turnCount}</div>
+          <div class="resume-sub">${esc(names)} · turn ${data.turnCount}</div>
         </div>
         <button class="btn btn-primary" id="resume-btn">Resume</button>
         <button class="btn btn-ghost" id="discard-btn" title="Delete saved game">✕</button>
@@ -143,7 +143,7 @@
     return { x: SIZE - CORNER, y: CORNER + (i - 31) * CELL, w: CORNER, h: CELL, side: 'right' };
   }
 
-  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
 
   function wrapName(name, maxChars) {
     const words = name.split(' ');
@@ -743,7 +743,11 @@
       b.className = 'btn ' + cls;
       b.innerHTML = label;
       b.disabled = !!disabled;
-      b.addEventListener('click', () => { SFX.click(); fn(); });
+      // While dice or tokens are animating, these buttons still show the
+      // previous state; a second tap (a double-click) would act on the new
+      // state instead, e.g. "Roll" after the roll already happened. The dice
+      // tray and the keyboard shortcut ignore input while animating too.
+      b.addEventListener('click', () => { if (animating) return; SFX.click(); fn(); });
       bar.appendChild(b);
     };
     const hint = (t) => { const s = document.createElement('span'); s.className = 'turn-hint'; s.textContent = t; bar.appendChild(s); };
@@ -999,7 +1003,7 @@
       </div>
     `);
     $('trade-accept').addEventListener('click', () => { closeModal(); SFX.click(); perform(() => game.respondTrade(true)); });
-    $('trade-decline').addEventListener('click', () => { closeModal(); SFX.click(); perform(() => game.respondTrade(false)); });
+    $('trade-decline').addEventListener('click', () => { closeModal(); SFX.click(); AI.noteDeclined(game, pd); perform(() => game.respondTrade(false)); });
     $('trade-counter').addEventListener('click', () => {
       SFX.click();
       // build a reversed, editable version of the incoming offer; the original
@@ -1012,7 +1016,7 @@
           giveCash: pd.getCash || 0, getCash: pd.giveCash || 0,
           giveCards: pd.getCards || 0, getCards: pd.giveCards || 0,
         },
-        beforePropose: () => game.respondTrade(false),
+        beforePropose: () => { AI.noteDeclined(game, pd); game.respondTrade(false); },
         onCancel: () => showTradeRespondModal(),
       });
     });
