@@ -895,6 +895,7 @@ html, body {
       <div class="variants-title">House rules</div>
       <label class="toggle"><input type="checkbox" id="opt-auctions" checked><span class="tg"></span>🔨 Auction declined properties</label>
       <label class="toggle"><input type="checkbox" id="opt-pot"><span class="tg"></span>🅿️ Free Parking jackpot <i>(taxes &amp; fees pile up — land there to collect)</i></label>
+      <label class="toggle"><input type="checkbox" id="opt-go400"><span class="tg"></span>🏁 Double GO <i>(land exactly on GO, collect $400 instead of $200)</i></label>
       <label class="toggle"><input type="checkbox" id="opt-snake"><span class="tg"></span>🐍 Snake eyes bonus <i>(roll double ones, collect one of every bill — $686)</i></label>
       <label class="toggle cash-row">💵 Starting cash
         <select id="opt-cash">
@@ -1109,7 +1110,7 @@ class Game {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
     this.onEvent = opts.onEvent || (() => {});
-    this.rules = Object.assign({ freeParkingPot: false, auctions: true, startCash: START_CASH, snakeEyesBonus: false }, opts.rules || {});
+    this.rules = Object.assign({ freeParkingPot: false, auctions: true, startCash: START_CASH, snakeEyesBonus: false, landOnGoDouble: false }, opts.rules || {});
     this.pot = 0;
     this.players = playersSpec.map((p, idx) => ({
       id: idx, name: p.name, token: p.token, isAI: !!p.isAI,
@@ -1449,7 +1450,16 @@ class Game {
           this.pot = 0;
         }
         break;
-      default: break; // go, jail (visiting)
+      case 'go':
+        // House rule: stopping exactly on GO pays $400 in all. Every way onto
+        // GO (a roll ending there, or the Advance to GO card) has already paid
+        // the usual $200 for passing it, so this adds the other $200.
+        if (this.rules.landOnGoDouble) {
+          p.cash += GO_SALARY;
+          this.emit('go', `${p.name} landed right on GO and collects another $${GO_SALARY} ($${GO_SALARY * 2} in all)!`, { player: pid, amount: GO_SALARY });
+        }
+        break;
+      default: break; // jail (visiting)
     }
   }
 
@@ -2374,6 +2384,7 @@ if (typeof globalThis !== 'undefined') globalThis.LG_AI = AI;
       auctions: $('opt-auctions').checked,
       freeParkingPot: $('opt-pot').checked,
       snakeEyesBonus: $('opt-snake').checked,
+      landOnGoDouble: $('opt-go400').checked,
       startCash: +$('opt-cash').value,
     };
     startGame(spec, rules);
@@ -2579,6 +2590,7 @@ if (typeof globalThis !== 'undefined') globalThis.LG_AI = AI;
         out.push(`<g transform="translate(${cx},${cy}) rotate(-45)">
           <text x="0" y="-10" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="900" font-size="34" fill="#8a1f1f">GO</text>
           <text x="0" y="12" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2b2417">COLLECT $200</text>
+          ${game && game.rules.landOnGoDouble ? '<text x="0" y="45" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a1f1f">$400 IF YOU LAND</text>' : ''}
           <path d="M 30 26 L -30 26 M -30 26 l 10 -6 M -30 26 l 10 6" stroke="#8a1f1f" stroke-width="3" fill="none" stroke-linecap="round"/>
         </g>`);
       } else if (sp.type === 'jail') {

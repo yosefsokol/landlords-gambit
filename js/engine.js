@@ -36,7 +36,7 @@ class Game {
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
     this.onEvent = opts.onEvent || (() => {});
-    this.rules = Object.assign({ freeParkingPot: false, auctions: true, startCash: START_CASH, snakeEyesBonus: false }, opts.rules || {});
+    this.rules = Object.assign({ freeParkingPot: false, auctions: true, startCash: START_CASH, snakeEyesBonus: false, landOnGoDouble: false }, opts.rules || {});
     this.pot = 0;
     this.players = playersSpec.map((p, idx) => ({
       id: idx, name: p.name, token: p.token, isAI: !!p.isAI,
@@ -376,7 +376,16 @@ class Game {
           this.pot = 0;
         }
         break;
-      default: break; // go, jail (visiting)
+      case 'go':
+        // House rule: stopping exactly on GO pays $400 in all. Every way onto
+        // GO (a roll ending there, or the Advance to GO card) has already paid
+        // the usual $200 for passing it, so this adds the other $200.
+        if (this.rules.landOnGoDouble) {
+          p.cash += GO_SALARY;
+          this.emit('go', `${p.name} landed right on GO and collects another $${GO_SALARY} ($${GO_SALARY * 2} in all)!`, { player: pid, amount: GO_SALARY });
+        }
+        break;
+      default: break; // jail (visiting)
     }
   }
 

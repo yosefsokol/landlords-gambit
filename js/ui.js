@@ -67,6 +67,7 @@
       auctions: $('opt-auctions').checked,
       freeParkingPot: $('opt-pot').checked,
       snakeEyesBonus: $('opt-snake').checked,
+      landOnGoDouble: $('opt-go400').checked,
       startCash: +$('opt-cash').value,
     };
     startGame(spec, rules);
@@ -272,6 +273,7 @@
         out.push(`<g transform="translate(${cx},${cy}) rotate(-45)">
           <text x="0" y="-10" text-anchor="middle" font-family="'Playfair Display',serif" font-weight="900" font-size="34" fill="#8a1f1f">GO</text>
           <text x="0" y="12" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2b2417">COLLECT $200</text>
+          ${game && game.rules.landOnGoDouble ? '<text x="0" y="45" text-anchor="middle" font-size="9.5" font-weight="700" fill="#8a1f1f">$400 IF YOU LAND</text>' : ''}
           <path d="M 30 26 L -30 26 M -30 26 l 10 -6 M -30 26 l 10 6" stroke="#8a1f1f" stroke-width="3" fill="none" stroke-linecap="round"/>
         </g>`);
       } else if (sp.type === 'jail') {
